@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>品牌IP形象生成器 - 古月AI智能体</title>
+    <style>
+        :root {
+            --bg: #0a0f18;
+            --panel-bg: rgba(20, 25, 40, 0.85);
+            --accent: #7c6ff7;
+            --accent2: #00d4aa;
+            --accent3: #ff9c3c;
+            --text: #e0e0e0;
+            --text-dim: #8899aa;
+            --border: rgba(255, 255, 255, 0.08);
+            --btn-bg: rgba(255, 255, 255, 0.06);
+            --btn-hover: rgba(255, 255, 255, 0.14);
+            --btn-active: rgba(124, 111, 247, 0.35);
+            - -btn-active-border: #7c6ff7;
+            --btn-model-active: rgba(255, 156, 60, 0.3);
+            --btn-model-border: #ff9c3c;
+            --tag-bg: rgba(0, 212, 170, 0.2);
+            --tag-text: #00d4aa;
+            --tag-model-bg: rgba(255, 156, 60, 0.2);
+            --tag-model-text: #ff9c3c;
+            --radius: 10px;
+            --radius-sm: 6px;
+            --transition: 0.2s ease;
+            --font: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            background-image: radial-gradient(ellipse at 30% 10%, #1a1a3e 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 90%, #0d2b2b 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 50%, #12182a 0%, #080c18 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px 16px 60px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .header .logo-title {
+            font-size: clamp(22px, 3.5vw, 32px);
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 30%, #8be9ff 70%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .header .subtitle {
+            font-size: 13px;
+            color: var(--text-dim);
+            letter-spacing: 2px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            margin-bottom: 16px;
+            align-items: flex-end;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+            min-width: 160px;
+        }
+        .input-group label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #8be9ff;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .input-group input {
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            border: 2px solid transparent;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.07);
+            color: #fff;
+            transition: var(--transition);
+            outline: none;
+            width: 100%;
+            font-family: var(--font);
+        }
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+        .input-group input:focus {
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.11);
+            box-shadow: 0 0 0 5px rgba(124, 111, 247, 0.12);
+        }
+        .btn-row-inline {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .btn {
+            padding: 11px 18px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+            font-family: var(--font);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #7c6ff7, #00d4aa);
+            color: #fff;
+            min-width: 140px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(124, 111, 247, 0.35);
+        }
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.07);
+            color: #ccc;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+        .btn-danger {
+            background: rgba(255, 70, 70, 0.2);
+            color: #ff7070;
+            border: 1px solid rgba(255, 70, 70, 0.25);
+        }
+        .btn-danger:hover {
+            background: rgba(255, 70, 70, 0.35);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            transition: var(--transition);
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            margin-bottom: 10px;
+            gap: 8px;
+        }
+        .section-header .sec-icon {
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .section-header .sec-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: #c8d6e5;
+            letter-spacing: 0.4px;
+            flex: 1;
+        }
+        .section-header .sec-badge {
+            font-size: 10px;
+            background: var(--tag-bg);
+            color: var(--tag-text);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+            transition: var(--transition);
+        }
+        .section.model-section .sec-badge {
+            background: var(--tag-model-bg);
+            color: var(--tag-model-text);
+        }
+        .section-header .collapse-arrow {
+            font-size: 12px;
+            color: #8899aa;
+            transition: transform 0.3s ease;
+            flex-shrink: 0;
+        }
+        .section.collapsed .collapse-arrow {
+            transform: rotate(-90deg);
+        }
+        .section-body {
+            transition: max-height 0.4s ease, opacity 0.3s ease;
+            overflow: hidden;
+        }
+        .section.collapsed .section-body {
+            max-height: 0 !important;
+            opacity: 0;
+            margin-top: 0;
+            padding-top: 0;
+        }
+
+        .sub-cat {
+            margin-bottom: 10px;
+        }
+        .sub-cat-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #7c8a9a;
+            letter-spacing: 0.6px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .sub-cat-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .btn-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .chip {
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            background: var(--btn-bg);
+            color: #bcc8d4;
+            transition: all 0.2s ease;
+            user-select: none;
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+            font-family: var(--font);
+        }
+        .chip:hover {
+            background: var(--btn-hover);
+            border-color: rgba(255, 255, 255, 0.25);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+        .chip.active {
+            background: var(--btn-active);
+            border-color: var(--btn-active-border);
+            color: #fff;
+            box-shadow: 0 0 14px rgba(124, 111, 247, 0.3);
+            font-weight: 700;
+        }
+        .chip.active::before {
+            content: '✓ ';
+            font-size: 10px;
+        }
+        .chip.model-chip.active {
+            background: var(--btn-model-active);
+            border-color: var(--btn-model-border);
+            box-shadow: 0 0 14px rgba(255, 156, 60, 0.35);
+        }
+        .chip.model-chip.active::before {
+            content: '✓ ';
+            font-size: 10px;
+        }
+
+        .summary-bar {
+            background: var(--panel-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 18px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-dim);
+            min-height: 40px;
+        }
+        .summary-bar strong {
+            color: #8be9ff;
+            font-size: 12px;
+            letter-spacing: 0.4px;
+        }
+        .summary-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 14px;
+            font-size: 11px;
+            font-weight: 600;
+            background: rgba(124, 111, 247, 0.2);
+            color: #c4bfff;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .summary-tag:hover {
+            background: rgba(255, 70, 70, 0.3);
+            color: #ff9090;
+            text-decoration: line-through;
+        }
+        .summary-tag.model-tag {
+            background: rgba(255, 156, 60, 0.2);
+            color: #ffc89c;
+        }
+        .summary-tag.model-tag:hover {
+            background: rgba(255, 70, 70, 0.3);
+            color: #ff9090;
+            text-decoration: line-through;
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .results-header h3 {
+            font-size: 16px;
+            color: #c8d6e5;
+            letter-spacing: 0.5px;
+        }
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+            gap: 16px;
+        }
+        @media (max-width: 500px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            opacity: 0;
+            transform: translateY(18px);
+            animation: cardIn 0.4s ease forwards;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+        }
+        @keyframes cardIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .card-title-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+        .card-title-row .card-num {
+            font-weight: 700;
+            color: #8be9ff;
+            font-size: 14px;
+        }
+        .card-title-row .card-badge {
+            font-size: 10px;
+            padding: 3px 9px;
+            border-radius: 14px;
+            background: rgba(124, 111, 247, 0.3);
+            color: #c4bfff;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .card-title-row .card-badge.model-badge {
+            background: rgba(255, 156, 60, 0.25);
+            color: #ffc89c;
+        }
+        .prompt {
+            white-space: pre-wrap;
+            line-height: 1.7;
+            font-size: 12.5px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 13px;
+            border-radius: var(--radius-sm);
+            max-height: 320px;
+            overflow-y: auto;
+            word-break: break-word;
+            color: #d0d8e0;
+            font-family: var(--font);
+        }
+        .prompt::-webkit-scrollbar {
+            width: 4px;
+        }
+        .prompt::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .prompt::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+        }
+        .card-actions {
+            display: flex;
+            gap: 7px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-sm {
+            padding: 7px 14px;
+            border: none;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 0.3px;
+            font-family: var(--font);
+        }
+        .btn-copy {
+            background: #7c6ff7;
+            color: #fff;
+        }
+        .btn-copy:hover {
+            background: #6558e0;
+        }
+        .btn-copy.copied {
+            background: #00d4aa !important;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 15px;
+            grid-column: 1 / -1;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #00d4aa;
+            color: #000;
+            padding: 12px 26px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            opacity: 0;
+            animation: toastIn 0.4s ease forwards, toastOut 0.4s ease 1.6s forwards;
+            pointer-events: none;
+            white-space: nowrap;
+            letter-spacing: 0.4px;
+        }
+        .toast.toast-error {
+            background: #ff4757;
+            color: #fff;
+        }
+        @keyframes toastIn {
+            to {
+                opacity: 1;
+                top: 28px;
+            }
+        }
+        @keyframes toastOut {
+            to {
+                opacity: 0;
+                top: 0;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px 6px 40px;
+            }
+            .input-row {
+                padding: 12px;
+                gap: 8px;
+            }
+            .section {
+                padding: 10px 12px;
+            }
+            .chip {
+                padding: 5px 10px;
+                font-size: 11px;
+            }
+            .btn {
+                padding: 9px 14px;
+                font-size: 11px;
+            }
+            .btn-primary {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo-title">🎨 品牌IP形象生成器</div>
+            <div class="subtitle">古月AI智能体 · 专业IP设计提示词引擎</div>
+        </div>
+
+        <div class="input-row">
+            <div class="input-group">
+                <label>🎯 品牌IP名称</label>
+                <input id="name" placeholder="例如：星链猫、潮玩熊、云豆">
+            </div>
+            <div class="input-group">
+                <label>🏭 品牌行业</label>
+                <input id="industry" placeholder="例如：互联网科技 / 咖啡 / 潮牌服饰">
+            </div>
+            <div class="input-group">
+                <label>🔒 TEXT LOCK（锁定文本，原样附加）</label>
+                <input id="textLock" placeholder="例如：高质感3D渲染，8K分辨率，C4D OC渲染器">
+            </div>
+            <div class="btn-row-inline">
+                <button class="btn btn-primary" onclick="generate()">✨ 生成20组</button>
+                <button class="btn btn-outline" onclick="clearAllSelections()">🔄 重置选择</button>
+                <button class="btn btn-outline" onclick="clearResults()">🗑 清空结果</button>
+                <button class="btn btn-outline" onclick="exportAll()">📋 导出全部</button>
+            </div>
+        </div>
+
+        <div class="summary-bar" id="summaryBar">
+            <strong>📌 当前选择：</strong>
+            <span style="color:#8899aa;font-size:11px;" id="summaryPlaceholder">点击下方按钮进行多选，或留空由系统随机搭配</span>
+        </div>
+
+        <div class="main-grid" id="mainGrid">
+            <div id="leftCol"></div>
+            <div id="rightCol"></div>
+        </div>
+
+        <div class="results-header">
+            <h3>📋 生成结果</h3>
+            <span style="font-size:12px;color:var(--text-dim);" id="resultCount"></span>
+        </div>
+        <div class="results-grid" id="resultsGrid">
+            <div class="empty-state">👆 填写品牌信息，点选标签（可选），点击生成按钮开始创作</div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 数据定义 ====================
+        const CATEGORIES = {
+            ipType: {
+                icon: '🎭',
+                title: 'IP类型',
+                col: 'left',
+                items: [
+                    '品牌IP', '商业IP', '企业吉祥物IP', '潮玩IP', '国潮IP', '游戏IP',
+                    '虚拟偶像IP', '文旅IP', '餐饮IP', '科技IP', 'AI未来IP', '儿童IP',
+                    '治愈系IP', '情绪IP', 'NFT潮流IP', '电商IP', '展会IP', '城市IP',
+                    '节日IP', '生肖IP', '神话IP', '宠物IP', '动物IP', '植物IP',
+                    'AI数字人IP', '二次元IP', '机械生命IP', '潮流艺术IP', '收藏级IP'
+                ]
+            },
+            styleSystem: {
+                icon: '🎨',
+                title: '风格系统',
+                col: 'left',
+                subCats: {
+                    '未来科技类': ['赛博朋克', 'AI未来感', '机械科技', '数字生命', '元宇宙', '全息投影', '太空科幻', '星际文明', '机甲风', '故障艺术', '数据流风格',
+                        'Neon霓虹风', '黑科技风'
+                    ],
+                    '潮玩艺术类': ['泡泡玛特风', 'KAWS风', 'BE@RBRICK风', '潮流雕塑', '涂鸦艺术', '街头艺术', '潮流玩具', '盲盒风', '极简潮酷', '暗黑潮玩',
+                    '艺术装置风'],
+                    '东方国潮类': ['国潮', '新中式', '山海经', '敦煌', '唐风', '宋式美学', '禅意风', '东方神话', '非遗风', '水墨风', '戏曲风', '东方未来风'],
+                    '治愈可爱类': ['Q版', '萌系', '毛绒治愈', '日系软萌', '奶油风', '手账风', '儿童绘本风', '迪士尼感', '吉卜力感', '动物疗愈风'],
+                    '高端艺术类': ['极简艺术', '奢侈品风', '高级灰', '雕塑艺术', '当代艺术', '美术馆风', '装置艺术', '高定风', '轻奢风'],
+                    '情绪传播类': ['孤独感IP', '疗愈感IP', '社恐IP', '打工人IP', '摆烂IP', '发疯文学IP', '情绪价值IP', '陪伴型IP', '睡眠IP', '解压IP', '焦虑治愈IP']
+                }
+            },
+            materialSystem: {
+                icon: '💎',
+                title: '材质系统',
+                col: 'left',
+                subCats: {
+                    '软质类': ['毛绒', '羊毛毡', '棉花感', '云朵感', '果冻感', '奶油感', '软胶', '硅胶', '黏土', '软陶', '海绵', '布艺', '纸绒'],
+                    '硬质类': ['金属', '亚克力', '玻璃', '水晶', '镜面金属', '铬金属', '液态金属', '不锈钢', '陶瓷', '玉石', '石膏', '木质', '混凝土', '大理石'],
+                    '特殊质感类': ['半透明', '冰晶', '流体', '熔岩', '液态玻璃', '镭射', '珠光', '电镀', '发光体', '生物组织感', '能量体', '神经网络纹理', '数据粒子', '荧光', '光纤',
+                        '全息材质'
+                    ]
+                }
+            },
+            imageModel: {
+                icon: '🖼️',
+                title: '生图模型',
+                col: 'left',
+                isModel: true,
+                items: [
+                    'gptimage', '即梦', 'mj', '香蕉AI', '豆包'
+                ]
+            },
+            characterProto: {
+                icon: '🐾',
+                title: '角色原型',
+                col: 'right',
+                subCats: {
+                    '动物系': ['熊', '猫', '狗', '兔子', '狐狸', '熊猫', '龙', '鲨鱼', '鲸鱼', '乌鸦', '柴犬', '企鹅', '小鹿', '松鼠', '小狮子'],
+                    '植物系': ['蘑菇', '花朵', '树灵', '仙人掌', '荷花', '多肉植物'],
+                    '人形系': ['小男孩', '小女孩', '少女', '少年', 'AI机器人', '虚拟偶像', '未来人类'],
+                    '混合生命体': ['机械动物', 'AI生物', '半人半机械', '能量生命体', '生化植物', '数字精灵', '神话科技融合体']
+                }
+            },
+            communication: {
+                icon: '💬',
+                title: '传播层',
+                col: 'right',
+                subCats: {
+                    '情绪标签': ['孤独', '治愈', '反差萌', '高冷', '呆萌', '摆烂', '疯感', '神秘', '可怜感', '陪伴感', '温暖', '勇敢', '活泼', '沉稳', '潮流'],
+                    '动作记忆': ['抱腿坐', '歪头', '发呆', '漂浮', '插兜', '融化', '打哈欠', '睡觉', '举牌', '招手', '跳跃', '蜷缩', '托腮', '比心'],
+                    '符号记忆': ['爱心眼', 'X眼', '能量环', '发光耳朵', '数据尾巴', '云朵帽子', '火焰头', '机械背包', '星星眼', '泪滴', '光环', '翅膀', '符文印记']
+                }
+            },
+            businessScene: {
+                icon: '🏪',
+                title: '商业场景层',
+                col: 'right',
+                items: [
+                    '盲盒', '手办', '表情包', '海报', '包装', '门头', 'LOGO', '展厅',
+                    '短视频', 'AI数字人', '动态表情', '直播间', '周边', '服装', '手机壳',
+                    '工牌', '名片', '美陈', 'NFT', '游戏角色'
+                ]
+            },
+            series: {
+                icon: '📦',
+                title: '系列化',
+                col: 'right',
+                items: [
+                    '春季限定', '城市限定', '节日限定', '职业限定', '宇宙系列', '黑化系列', '机甲系列',
+                    '夏日系列', '冬日系列', '联名系列', '周年限定', '异色系列', '觉醒系列'
+                ]
+            }
+        };
+
+        const DEFAULT_POOLS = {
+            ipType: ['品牌IP', '潮玩IP', '科技IP', '治愈系IP', '国潮IP', 'AI未来IP', '二次元IP', '潮流艺术IP'],
+            style: ['赛博朋克', 'AI未来感', '泡泡玛特风', '国潮', 'Q版', '萌系', '极简艺术', '霓虹风', '机甲风', '毛绒治愈'],
+            material: ['毛绒', '金属', '亚克力', '半透明', '发光体', '软胶', '镭射', '水晶'],
+            imageModel: ['gptimage', '即梦', 'mj', '香蕉AI', '豆包'],
+            characterAnimal: ['猫', '狐狸', '小熊', '小鹿', '企鹅', '柴犬', '小龙', '松鼠', '机器人', '小狮子'],
+            characterPlant: ['蘑菇', '花朵', '仙人掌', '多肉植物'],
+            characterHuman: ['AI机器人', '虚拟偶像', '少女', '少年'],
+            characterHybrid: ['机械动物', 'AI生物', '数字精灵', '神话科技融合体'],
+            emotion: ['治愈', '呆萌', '温暖', '勇敢', '活泼', '反差萌', '高冷', '陪伴感'],
+            action: ['歪头', '抱腿坐', '漂浮', '举牌', '招手', '比心'],
+            symbol: ['爱心眼', '能量环', '发光耳朵', '星星眼', '光环', '翅膀'],
+            business: ['盲盒', '手办', '表情包', '海报', '周边', '直播间'],
+            series: ['春季限定', '城市限定', '节日限定', '宇宙系列', '机甲系列']
+        };
+
+        // ==================== 全局状态 ====================
+        const selections = {};
+
+        function initSelections() {
+            for (const [key, cat] of Object.entries(CATEGORIES)) {
+                if (cat.subCats) {
+                    selections[key] = new Set();
+                } else if (cat.items) {
+                    selections[key] = new Set();
+                }
+            }
+        }
+        initSelections();
+
+        // ==================== 通用复制函数（支持fallback） ====================
+        /**
+         * 复制文本到剪贴板
+         * @param {string} text - 要复制的文本
+         * @returns {Promise<boolean>} 复制成功返回 true，失败返回 false
+         */
+        async function copyToClipboard(text) {
+            // 方案1：使用现代 Clipboard API
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                } catch (e) {
+                    console.warn('Clipboard API 失败，尝试 fallback:', e.message);
+                    // 继续尝试 fallback
+                }
+            }
+
+            // 方案2：使用传统的 execCommand fallback
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                // 设置样式使其不可见但可选中
+                textarea.style.position = 'fixed';
+                textarea.style.left = '-9999px';
+                textarea.style.top = '-9999px';
+                textarea.style.opacity = '0';
+                textarea.style.width = '1px';
+                textarea.style.height = '1px';
+                textarea.style.pointerEvents = 'none';
+                textarea.setAttribute('readonly', '');
+                document.body.appendChild(textarea);
+
+                // iOS 兼容处理
+                if (navigator.userAgent.match(/ipad|iphone/i)) {
+                    textarea.contentEditable = 'true';
+                    textarea.readOnly = false;
+                    const range = document.createRange();
+                    range.selectNodeContents(textarea);
+                    const selection = window.getSelection();
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                    textarea.setSelectionRange(0, 999999);
+                } else {
+                    textarea.select();
+                    textarea.setSelectionRange(0, 999999);
+                }
+
+                const success = document.execCommand('copy');
+                document.body.removeChild(textarea);
+
+                if (success) {
+                    return true;
+                } else {
+                    throw new Error('execCommand 返回 false');
+                }
+            } catch (e) {
+                console.error('复制失败，所有方案均不可用:', e.message);
+                return false;
+            }
+        }
+
+        // ==================== 渲染按钮界面 ====================
+        function buildAllSections() {
+            const leftCol = document.getElementById('leftCol');
+            const rightCol = document.getElementById('rightCol');
+            leftCol.innerHTML = '';
+            rightCol.innerHTML = '';
+
+            for (const [catKey, cat] of Object.entries(CATEGORIES)) {
+                const section = document.createElement('div');
+                section.className = 'section';
+                if (cat.isModel) {
+                    section.classList.add('model-section');
+                }
+                section.dataset.catKey = catKey;
+                section.innerHTML = `
+                    <div class="section-header" onclick="toggleSection(this)">
+                        <span class="sec-icon">${cat.icon}</span>
+                        <span class="sec-title">${cat.title}</span>
+                        <span class="sec-badge" id="badge-${catKey}">0</span>
+                        <span class="collapse-arrow">▼</span>
+                    </div>
+                    <div class="section-body" id="body-${catKey}"></div>
+                `;
+
+                const body = section.querySelector('.section-body');
+                if (cat.subCats) {
+                    for (const [subName, subItems] of Object.entries(cat.subCats)) {
+                        const subDiv = document.createElement('div');
+                        subDiv.className = 'sub-cat';
+                        subDiv.innerHTML = `<div class="sub-cat-label">${subName}</div>`;
+                        const grid = document.createElement('div');
+                        grid.className = 'btn-grid';
+                        subItems.forEach(item => {
+                            const chip = createChip(catKey, item, cat.isModel);
+                            grid.appendChild(chip);
+                        });
+                        subDiv.appendChild(grid);
+                        body.appendChild(subDiv);
+                    }
+                } else if (cat.items) {
+                    const grid = document.createElement('div');
+                    grid.className = 'btn-grid';
+                    cat.items.forEach(item => {
+                        const chip = createChip(catKey, item, cat.isModel);
+                        grid.appendChild(chip);
+                    });
+                    body.appendChild(grid);
+                }
+
+                if (cat.col === 'left') {
+                    leftCol.appendChild(section);
+                } else {
+                    rightCol.appendChild(section);
+                }
+
+                body.style.maxHeight = body.scrollHeight + 'px';
+            }
+        }
+
+        function createChip(catKey, item, isModel = false) {
+            const chip = document.createElement('span');
+            chip.className = 'chip';
+            if (isModel) {
+                chip.classList.add('model-chip');
+            }
+            chip.textContent = item;
+            chip.dataset.catKey = catKey;
+            chip.dataset.value = item;
+            chip.addEventListener('click', function(e) {
+                e.stopPropagation();
+                toggleChip(this);
+            });
+            if (selections[catKey] && selections[catKey].has(item)) {
+                chip.classList.add('active');
+            }
+            return chip;
+        }
+
+        function toggleChip(chip) {
+            const catKey = chip.dataset.catKey;
+            const value = chip.dataset.value;
+            chip.classList.toggle('active');
+            if (chip.classList.contains('active')) {
+                selections[catKey].add(value);
+            } else {
+                selections[catKey].delete(value);
+            }
+            updateBadge(catKey);
+            updateSummaryBar();
+        }
+
+        function updateBadge(catKey) {
+            const badge = document.getElementById('badge-' + catKey);
+            if (badge) {
+                const count = selections[catKey] ? selections[catKey].size : 0;
+                badge.textContent = count;
+                badge.style.opacity = count > 0 ? '1' : '0.5';
+            }
+        }
+
+        function updateSummaryBar() {
+            const bar = document.getElementById('summaryBar');
+            const placeholder = document.getElementById('summaryPlaceholder');
+            let allTags = [];
+            for (const [catKey, set] of Object.entries(selections)) {
+                set.forEach(v => {
+                    const cat = CATEGORIES[catKey];
+                    allTags.push({ catKey, value: v, isModel: cat && cat.isModel });
+                });
+            }
+            if (allTags.length === 0) {
+                placeholder.style.display = 'inline';
+                const existingTags = bar.querySelectorAll('.summary-tag');
+                existingTags.forEach(t => t.remove());
+                return;
+            }
+            placeholder.style.display = 'none';
+            const existingTags = bar.querySelectorAll('.summary-tag');
+            existingTags.forEach(t => t.remove());
+            allTags.forEach(tag => {
+                const span = document.createElement('span');
+                span.className = 'summary-tag';
+                if (tag.isModel) {
+                    span.classList.add('model-tag');
+                }
+                span.textContent = tag.value;
+                span.title = '点击移除';
+                span.addEventListener('click', () => {
+                    removeSelection(tag.catKey, tag.value);
+                });
+                bar.appendChild(span);
+            });
+        }
+
+        function removeSelection(catKey, value) {
+            selections[catKey].delete(value);
+            const chip = document.querySelector(`.chip[data-cat-key="${catKey}"][data-value="${value}"]`);
+            if (chip) chip.classList.remove('active');
+            updateBadge(catKey);
+            updateSummaryBar();
+        }
+
+        function clearAllSelections() {
+            for (const key of Object.keys(selections)) {
+                selections[key].clear();
+            }
+            document.querySelectorAll('.chip.active').forEach(c => c.classList.remove('active'));
+            for (const catKey of Object.keys(CATEGORIES)) {
+                updateBadge(catKey);
+            }
+            updateSummaryBar();
+            showToast('🔄 所有选择已重置');
+        }
+
+        function toggleSection(header) {
+            const section = header.parentElement;
+            section.classList.toggle('collapsed');
+            const body = section.querySelector('.section-body');
+            if (section.classList.contains('collapsed')) {
+                body.style.maxHeight = '0px';
+                body.style.opacity = '0';
+            } else {
+                body.style.maxHeight = body.scrollHeight + 'px';
+                body.style.opacity = '1';
+            }
+        }
+
+        // ==================== 工具函数 ====================
+        function rand(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function pickFromSelectionOrRandom(catKey, defaultPool) {
+            const sel = selections[catKey];
+            if (sel && sel.size > 0) {
+                const arr = Array.from(sel);
+                return rand(arr);
+            }
+            return rand(defaultPool);
+        }
+
+        function pickMultipleFromSelectionOrRandom(catKey, defaultPool, count = 2) {
+            const sel = selections[catKey];
+            let pool;
+            if (sel && sel.size > 0) {
+                pool = Array.from(sel);
+            } else {
+                pool = [...defaultPool];
+            }
+            const result = new Set();
+            const maxAttempts = count * 30;
+            let attempts = 0;
+            while (result.size < Math.min(count, pool.length) && attempts < maxAttempts) {
+                result.add(rand(pool));
+                attempts++;
+            }
+            return Array.from(result);
+        }
+
+        function getAllSelectionsFlat(catKey) {
+            const sel = selections[catKey];
+            if (sel && sel.size > 0) return Array.from(sel);
+            return [];
+        }
+
+        // ==================== 生成逻辑 ====================
+        function generateOneCore(name, industry) {
+            const ipType = pickFromSelectionOrRandom('ipType', DEFAULT_POOLS.ipType);
+            const allStyleSelections = getAllSelectionsFlat('styleSystem');
+            const chosenStyle = allStyleSelections.length > 0 ? rand(allStyleSelections) : rand(DEFAULT_POOLS.style);
+            const allMaterialSelections = getAllSelectionsFlat('materialSystem');
+            const chosenMaterial = allMaterialSelections.length > 0 ? rand(allMaterialSelections) : rand(DEFAULT_POOLS
+                .material);
+            const allCharSelections = getAllSelectionsFlat('characterProto');
+            let characterProto;
+            if (allCharSelections.length > 0) {
+                characterProto = rand(allCharSelections);
+            } else {
+                const pool = [...DEFAULT_POOLS.characterAnimal, ...DEFAULT_POOLS.characterHybrid];
+                characterProto = rand(pool);
+            }
+            const emotion = pickFromSelectionOrRandom('communication', DEFAULT_POOLS.emotion);
+            const action = pickFromSelectionOrRandom('communication', DEFAULT_POOLS.action);
+            const symbol = pickFromSelectionOrRandom('communication', DEFAULT_POOLS.symbol);
+            const business = pickMultipleFromSelectionOrRandom('businessScene', DEFAULT_POOLS.business, 2);
+            const series = pickFromSelectionOrRandom('series', DEFAULT_POOLS.series);
+            const imageModels = pickMultipleFromSelectionOrRandom('imageModel', DEFAULT_POOLS.imageModel, 2);
+
+            // 使用数组拼接来避免模板字符串缩进问题
+            const lines = [
+                `品牌IP名称：${name}`,
+                `行业：${industry}`,
+                `IP类型：${ipType}`,
+                ``,
+                `风格定位：${chosenStyle}`,
+                ``,
+                `角色原型：${characterProto}`,
+                ``,
+                `材质表现：${chosenMaterial}`,
+                ``,
+                `情绪气质：${emotion}`,
+                ``,
+                `标志性动作：${action}`,
+                ``,
+                `视觉符号：${symbol}`,
+                ``,
+                `商业应用场景：${business.join('、')}`,
+                ``,
+                `系列化方向：${series}`,
+                ``,
+                `推荐生图工具：${imageModels.join('、')}`,
+                ``,
+                `品牌IP核心定义为品牌具象符号化，承载品牌理念与价值观，用于品牌识别与情感连接。`,
+                ``,
+                `画面结构：`,
+                ``,
+                `第一排`,
+                `C4D OC渲染彩色三视图（正面、侧面、背面）`,
+                ``,
+                `第二排`,
+                `彩色矢量插画三视图（正面、侧面、背面）`,
+                ``,
+                `第三排`,
+                `黑白线稿三视图（正面、侧面、背面）`,
+                ``,
+                `三排造型保持完全一致，比例统一，背景纯色或轻纹理，突出IP主体，高质量商业IP设计效果图，适配${imageModels[0] || '主流生图工具'}。`
+            ];
+            const promptBody = lines.join('\n');
+
+            return {
+                ipType,
+                chosenStyle,
+                characterProto,
+                chosenMaterial,
+                emotion,
+                action,
+                symbol,
+                business,
+                series,
+                imageModels,
+                promptBody,
+                fingerprint: `${ipType}|${chosenStyle}|${characterProto}|${chosenMaterial}|${emotion}|${action}|${symbol}|${business.join(',')}|${series}|${imageModels.join(',')}`
+            };
+        }
+
+        function generateAll(name, industry, textLock, count = 20) {
+            const results = [];
+            const fingerprints = new Set();
+            const maxAttempts = count * 60;
+            for (let i = 1; i <= count; i++) {
+                let attempts = 0;
+                let core = null;
+                do {
+                    core = generateOneCore(name, industry);
+                    attempts++;
+                    if (attempts > maxAttempts) break;
+                } while (fingerprints.has(core.fingerprint));
+                fingerprints.add(core.fingerprint);
+                let finalPrompt = core.promptBody;
+                if (textLock && textLock.trim() !== '') {
+                    finalPrompt += `\n\n【TEXT LOCK】\n${textLock}`;
+                }
+                results.push({
+                    index: i,
+                    ipType: core.ipType,
+                    style: core.chosenStyle,
+                    character: core.characterProto,
+                    material: core.chosenMaterial,
+                    emotion: core.emotion,
+                    imageModels: core.imageModels,
+                    prompt: finalPrompt
+                });
+            }
+            return results;
+        }
+
+        // ==================== 渲染结果 ====================
+        function renderCards(dataList) {
+            const grid = document.getElementById('resultsGrid');
+            grid.innerHTML = '';
+            const countEl = document.getElementById('resultCount');
+            countEl.textContent = `共 ${dataList.length} 组方案`;
+
+            dataList.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.animationDelay = `${idx * 0.03}s`;
+
+                let modelBadgesHTML = '';
+                if (item.imageModels && item.imageModels.length > 0) {
+                    modelBadgesHTML = item.imageModels.map(m =>
+                        `<span class="card-badge model-badge">🖼️ ${m}</span>`
+                    ).join('');
+                }
+
+                card.innerHTML = `
+                    <div class="card-title-row">
+                        <span class="card-num">IP设计方案 ${item.index}</span>
+                        <span class="card-badge">${item.character}</span>
+                        <span class="card-badge">${item.style}</span>
+                        <span class="card-badge">${item.material}</span>
+                        ${modelBadgesHTML}
+                    </div>
+                    <div class="prompt">${escapeHTML(item.prompt)}</div>
+                    <div class="card-actions">
+                        <button class="btn-sm btn-copy" data-prompt-text="${escapeAttr(item.prompt)}">📋 复制提示词</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // 使用事件委托绑定复制按钮
+            grid.querySelectorAll('.btn-copy').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    copySingle(this);
+                });
+            });
+        }
+
+        // HTML转义，防止XSS
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function escapeAttr(str) {
+            return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        async function copySingle(btn) {
+            const promptEl = btn.closest('.card').querySelector('.prompt');
+            if (!promptEl) {
+                showToast('⚠️ 未找到提示词内容', true);
+                return;
+            }
+            const text = promptEl.textContent || promptEl.innerText || '';
+
+            if (!text.trim()) {
+                showToast('⚠️ 提示词内容为空', true);
+                return;
+            }
+
+            const success = await copyToClipboard(text);
+            if (success) {
+                btn.classList.add('copied');
+                btn.textContent = '✅ 已复制';
+                setTimeout(() => {
+                    btn.classList.remove('copied');
+                    btn.textContent = '📋 复制提示词';
+                }, 1500);
+                showToast('📋 提示词已复制到剪贴板');
+            } else {
+                showToast('⚠️ 复制失败，请尝试手动选中复制', true);
+            }
+        }
+
+        // ==================== 主要操作 ====================
+        async function generate() {
+            const name = document.getElementById('name').value.trim();
+            const industry = document.getElementById('industry').value.trim();
+            const textLock = document.getElementById('textLock').value;
+            if (!name || !industry) {
+                showToast('⚠️ 请输入品牌IP名称和行业', true);
+                return;
+            }
+            const dataList = generateAll(name, industry, textLock, 20);
+            renderCards(dataList);
+            showToast(`✅ 已生成 ${dataList.length} 组不重复IP方案`);
+            document.getElementById('resultsGrid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function clearResults() {
+            document.getElementById('resultsGrid').innerHTML =
+                '<div class="empty-state">👆 填写品牌信息，点选标签（可选），点击生成按钮开始创作</div>';
+            document.getElementById('resultCount').textContent = '';
+            showToast('🗑 结果已清空');
+        }
+
+        async function exportAll() {
+            const prompts = document.querySelectorAll('#resultsGrid .prompt');
+            if (prompts.length === 0) {
+                showToast('⚠️ 暂无内容可导出', true);
+                return;
+            }
+            let fullText = '';
+            prompts.forEach((p, i) => {
+                const content = p.textContent || p.innerText || '';
+                fullText += `========== IP设计方案 ${i + 1} ==========\n${content}\n\n`;
+            });
+
+            if (!fullText.trim()) {
+                showToast('⚠️ 导出内容为空', true);
+                return;
+            }
+
+            const success = await copyToClipboard(fullText);
+            if (success) {
+                showToast('📋 全部方案已复制到剪贴板');
+            } else {
+                showToast('⚠️ 复制失败，请尝试手动复制', true);
+            }
+        }
+
+        function showToast(msg, isError = false) {
+            const existing = document.querySelector('.toast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            if (isError) {
+                toast.classList.add('toast-error');
+            }
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.remove();
+                }
+            }, 2100);
+        }
+
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && document.activeElement && document.activeElement.tagName === 'INPUT') {
+                e.preventDefault();
+                generate();
+            }
+        });
+
+        // ==================== 初始化 ====================
+        function init() {
+            buildAllSections();
+            updateSummaryBar();
+            for (const catKey of Object.keys(CATEGORIES)) {
+                updateBadge(catKey);
+            }
+        }
+        init();
+
+        console.log('🎨 品牌IP形象生成器 - 古月AI智能体 已就绪');
+        console.log('  左侧：IP类型 | 风格系统 | 材质系统 | 生图模型');
+        console.log('  右侧：角色原型 | 传播层 | 商业场景层 | 系列化');
+        console.log('  生图模型支持：gptimage | 即梦 | mj | 香蕉AI | 豆包');
+        console.log('  所有选项支持多选，点击按钮切换选中状态');
+        console.log('  未选择的类别将由系统随机搭配');
+        console.log('  📋 复制功能已优化：支持 Clipboard API + execCommand 双保险');
+    </script>
+</body>
+</html>
